@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calificador Visual Moodle</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --border: #d8e1ec;
+    --text: #162231;
+    --muted: #556578;
+    --primary: #1f4e78;
+    --primary-hover: #173c5d;
+    --accent: #0f766e;
+    --accent-hover: #0b5d56;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --ok: #166534;
+    --ok-bg: #ecfdf5;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 1rem;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 60px; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  header h1 { margin: 0; font-size: 1.55rem; color: var(--primary); }
+  header p { margin: 2px 0 0; font-size: 0.9rem; color: var(--muted); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #a7f3d0; }
+  .badge.err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.12rem;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+  label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.94rem;
+    color: var(--text);
+    background: #fff;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  textarea { resize: vertical; min-height: 118px; }
+  .field-grow { flex: 1; min-width: 260px; }
+
+  button {
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 9px 15px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease, opacity 0.15s ease;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-soft { background: var(--surface-soft); color: var(--text); border-color: var(--border); }
+  .btn-soft:hover:not(:disabled) { background: #e8eef6; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #991b1b; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--primary);
+    font-size: 0.82rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .chip:hover { background: #e8eef6; }
+
+  .status-box {
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    font-size: 0.9rem;
+  }
+  .status-box.ok { background: var(--ok-bg); border-color: #a7f3d0; }
+  .status-box.warn { background: var(--warn-bg); border-color: #fde68a; }
+  .status-box.err { background: var(--danger-bg); border-color: #fecaca; }
+  .status-title { font-weight: 700; margin-bottom: 4px; }
+  .muted { color: var(--muted); font-size: 0.86rem; }
+
+  .table-wrap {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(460px, 70vh);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-top: 12px;
+  }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; }
+  thead { position: sticky; inset-block-start: 0; z-index: 1; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--surface-soft); font-weight: 700; color: var(--primary); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .id-input { width: 105px !important; padding: 5px 8px !important; font-size: 0.85rem !important; }
+
+  .check-line { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; cursor: pointer; margin-top: 6px; }
+  .check-line input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+  .progress-track {
+    width: 100%;
+    height: 14px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 0.25s ease;
+  }
+  .metrics { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
+  .metrics strong { color: var(--text); }
+  .log-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.8rem;
+    padding: 12px;
+    border-radius: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    margin-top: 8px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Calificador Visual Moodle</h1>
+      <p>Evaluación híbrida local (PDF y DOCX) · Excel 3 pestañas + JSON v1.0 para tu Marcador Universal</p>
+    </div>
+    <div class="row">
+      <span id="apiBadge" class="badge warn">Verificando entorno...</span>
+      <button id="btnShutdown" type="button" class="btn-soft" title="Cerrar el servidor local y la terminal">⏻ Apagar</button>
+    </div>
+  </header>
+
+  <!-- PASO 1: CARPETA -->
+  <section class="card" aria-labelledby="h-step1">
+    <h2 id="h-step1"><span class="step-num">1</span> Seleccionar carpeta del curso</h2>
+    <form id="folderForm" class="row" novalidate>
+      <div class="field-grow">
+        <label for="folderInput">Carpeta con los archivos .zip y listas .xls</label>
+        <input id="folderInput" name="folder" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Ej. C:\Docencia\Curso_Unidad1">
+      </div>
+      <div style="align-self: flex-end;" class="row">
+        <button id="btnBrowseFolder" type="button" class="btn-primary">📁 Examinar carpeta...</button>
+        <button id="btnScan" type="submit" class="btn-soft">🔍 Escanear</button>
+      </div>
+    </form>
+    <div id="recentWrap" class="hidden">
+      <div class="muted" style="margin-top:10px;">Carpetas recientes:</div>
+      <div id="recentChips" class="chips"></div>
+    </div>
+  </section>
+
+  <!-- PASO 2: VERIFICACION Y FALTANTES -->
+  <section id="scanSection" class="card hidden" aria-labelledby="h-step2">
+    <h2 id="h-step2"><span class="step-num">2</span> Verificación previa (0 tokens)</h2>
+    <div class="grid-3">
+      <div id="rosterBox" class="status-box">
+        <div class="status-title">Lista oficial</div>
+        <div id="rosterText"></div>
+        <div id="rosterActions" style="margin-top:8px;" class="row">
+          <button id="btnPickRosters" type="button" class="btn-soft" style="padding:6px 10px;font-size:0.83rem;">📄 Buscar lista (.xls/.csv)</button>
+        </div>
+        <label id="fallbackZipWrap" class="check-line hidden">
+          <input id="chkZipFallback" type="checkbox">
+          <span>Usar nombres desde carpetas del .zip</span>
+        </label>
+      </div>
+
+      <div id="guidesBox" class="status-box">
+        <div class="status-title">Guías / Enunciados (opcional)</div>
+        <div id="guidesText"></div>
+        <div style="margin-top:8px;">
+          <button id="btnPickGuides" type="button" class="btn-soft" style="padding:6px 10px;font-size:0.83rem;">📂 Elegir carpeta de guías</button>
+        </div>
+      </div>
+
+      <div id="cacheBox" class="status-box">
+        <div class="status-title">Caché local</div>
+        <div id="cacheText"></div>
+      </div>
+    </div>
+
+    <div id="activitiesEmpty" class="status-box err hidden" style="margin-top:12px;">
+      No se encontraron archivos <code>.zip</code> de Moodle en esta carpeta. Descarga las entregas en formato <code>.zip</code> y vuelve a presionar <strong>Escanear</strong>.
+    </div>
+
+    <div id="activitiesWrap" class="table-wrap hidden" role="region" aria-label="Actividades detectadas" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Incluir</th>
+            <th scope="col">Actividad</th>
+            <th scope="col">ID Moodle (JSON)</th>
+            <th scope="col">Entregas</th>
+            <th scope="col">Formatos</th>
+            <th scope="col">Plazo abierto</th>
+          </tr>
+        </thead>
+        <tbody id="activitiesBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PASO 3: RUBRICA -->
+  <section id="rubricSection" class="card hidden" aria-labelledby="h-step3">
+    <h2 id="h-step3"><span class="step-num">3</span> Rúbrica y reglas de evaluación</h2>
+    <div class="grid-2">
+      <div>
+        <label for="rubricSelect">Perfil de rúbrica guardado</label>
+        <div class="row">
+          <select id="rubricSelect" style="flex:1;"></select>
+          <button id="btnSaveRubric" type="button" class="btn-soft" title="Guardar cambios o nuevo perfil">💾 Guardar perfil</button>
+        </div>
+      </div>
+      <div>
+        <label for="loteInput">Nombre del lote (para Excel y JSON)</label>
+        <input id="loteInput" type="text" placeholder="Ej. Circuitos_Electricos_U2">
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:12px;">
+      <div>
+        <label for="escalaMax">Nota máxima</label>
+        <input id="escalaMax" type="number" min="1" max="100" step="0.5" value="10">
+      </div>
+      <div>
+        <label for="notasPermitidas">Notas discretas (opcional, ej. 10,9,8,7,5,0)</label>
+        <input id="notasPermitidas" type="text" placeholder="Vacío = escala continua">
+      </div>
+      <div>
+        <label for="notaCopia">Nota por copia confirmada</label>
+        <input id="notaCopia" type="number" min="0" max="100" step="0.5" value="5">
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px; gap:18px;">
+      <label class="check-line">
+        <input id="chkFotosGrupales" type="checkbox">
+        <span>Trabajo grupal en laboratorio (no penalizar fotos compartidas; solo copia textual)</span>
+      </label>
+      <label class="check-line">
+        <input id="chkInferirTemario" type="checkbox">
+        <span>Inferir temario automáticamente si no hay guía</span>
+      </label>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label for="rubricaTexto">Criterios exactos de la rúbrica (obligatorio)</label>
+      <textarea id="rubricaTexto" placeholder="Describe qué merece cada calificación..."></textarea>
+    </div>
+  </section>
+
+  <!-- PASO 4: EJECUCION Y CANCELACION -->
+  <section id="runSection" class="card hidden" aria-labelledby="h-step4">
+    <h2 id="h-step4"><span class="step-num">4</span> Piloto, Calificación y Control</h2>
+    <div id="preflightWarning" class="status-box warn hidden" style="margin-bottom:12px;"></div>
+
+    <div class="row">
+      <button id="btnPilot" type="button" class="btn-soft">🧪 Probar Piloto (3 entregas)</button>
+      <button id="btnRunFull" type="button" class="btn-accent">🚀 Calificar Todo</button>
+      <button id="btnCancel" type="button" class="btn-danger hidden">🛑 Cancelar operación</button>
+      <button id="btnResume" type="button" class="btn-primary hidden">▶ Reanudar (usa caché)</button>
+      <button id="btnExportPartial" type="button" class="btn-soft hidden">📥 Exportar Excel + JSON parcial</button>
+    </div>
+
+    <div id="progressPanel" class="hidden" style="margin-top:16px;" aria-live="polite">
+      <div class="row" style="justify-content:space-between;">
+        <strong id="progressLabel">Iniciando...</strong>
+        <span id="progressCount" class="muted">0 / 0</span>
+      </div>
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      <div class="metrics">
+        <span>Estado: <strong id="mState">En curso</strong></span>
+        <span>Tokens entrada: <strong id="mIn">0</strong></span>
+        <span>Tokens salida: <strong id="mOut">0</strong></span>
+        <span>Costo estimado: <strong id="mCost">$0.0000 USD</strong></span>
+      </div>
+    </div>
+
+    <div id="outputsBox" class="status-box ok hidden" style="margin-top:14px;">
+      <div class="status-title">✅ Archivos listos para descargar / subir a Moodle</div>
+      <div id="outputsText"></div>
+      <div class="row" style="margin-top:10px;">
+        <button id="btnOpenFolder" type="button" class="btn-primary">📂 Abrir carpeta de resultados</button>
+      </div>
+    </div>
+
+    <div id="copyAlertsBox" class="status-box warn hidden" style="margin-top:14px;">
+      <div class="status-title">⚠️ Alertas de copia confirmada</div>
+      <ul id="copyAlertsList" style="margin:6px 0 0 18px;padding:0;"></ul>
+    </div>
+
+    <div id="pilotTableWrap" class="table-wrap hidden" role="region" aria-label="Resultados del piloto" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Actividad</th>
+            <th scope="col">Estudiante</th>
+            <th scope="col">Nota</th>
+            <th scope="col">Retroalimentación (estudiante)</th>
+            <th scope="col">Observación técnica</th>
+          </tr>
+        </thead>
+        <tbody id="pilotBody"></tbody>
+      </table>
+    </div>
+
+    <details id="logsDetails" class="hidden" style="margin-top:14px;">
+      <summary style="cursor:pointer;font-weight:600;color:var(--primary);">Ver registro detallado</summary>
+      <div id="logBox" class="log-box"></div>
+    </details>
+  </section>
+</div>
+
+<script>
+  const state = {
+    rubricas: [],
+    scan: null,
+    extraRosters: [],
+    guidesFolder: "",
+    activeJobId: null,
+    pollTimer: null,
+    lastRunMode: "full"
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+
+  async function api(url, opts = {}) {
+    const res = await fetch(url, {
+      headers: { "Content-Type": "application/json" },
+      ...opts
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || "Error en la solicitud");
+    return data;
+  }
+
+  async function init() {
+    try {
+      const cfg = await api("/api/config");
+      const badge = $("apiBadge");
+      if (cfg.api_key_configured) {
+        badge.className = "badge ok";
+        badge.textContent = "✓ GEMINI_API_KEY activa";
+      } else {
+        badge.className = "badge err";
+        badge.textContent = "✗ Falta GEMINI_API_KEY";
+      }
+      state.rubricas = cfg.rubricas || [];
+      renderRubricSelect();
+      renderRecents(cfg.recent_folders || []);
+    } catch (err) {
+      $("apiBadge").className = "badge err";
+      $("apiBadge").textContent = "Error conectando al servidor local";
+    }
+  }
+
+  function renderRecents(list) {
+    if (!list.length) { $("recentWrap").classList.add("hidden"); return; }
+    $("recentWrap").classList.remove("hidden");
+    const box = $("recentChips");
+    box.innerHTML = "";
+    list.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = p.split("\\").slice(-2).join("\\");
+      btn.title = p;
+      btn.onclick = () => { $("folderInput").value = p; doScan(); };
+      box.appendChild(btn);
+    });
+  }
+
+  function renderRubricSelect(selectedId) {
+    const sel = $("rubricSelect");
+    sel.innerHTML = "";
+    state.rubricas.forEach((r) => {
+      const opt = document.createElement("option");
+      opt.value = r.id;
+      opt.textContent = r.nombre;
+      if (selectedId && r.id === selectedId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    applySelectedRubric();
+  }
+
+  function applySelectedRubric() {
+    const r = state.rubricas.find((x) => x.id === $("rubricSelect").value) || state.rubricas[0];
+    if (!r) return;
+    $("escalaMax").value = r.escala_max ?? 10;
+    $("notasPermitidas").value = (r.notas_permitidas || []).join(", ");
+    $("notaCopia").value = r.nota_copia ?? 5;
+    $("chkFotosGrupales").checked = !!r.fotos_grupales;
+    $("chkInferirTemario").checked = !!r.inferir_temario;
+    $("rubricaTexto").value = r.rubrica_texto || "";
+    validateReady();
+  }
+
+  function getCurrentRubricConfig() {
+    const rawNotas = $("notasPermitidas").value.trim();
+    const notas = rawNotas
+      ? rawNotas.split(",").map((x) => Number(x.trim())).filter((n) => !Number.isNaN(n))
+      : [];
+    return {
+      escala_max: Number($("escalaMax").value) || 10,
+      notas_permitidas: notas,
+      nota_copia: Number($("notaCopia").value) || 0,
+      fotos_grupales: $("chkFotosGrupales").checked,
+      inferir_temario: $("chkInferirTemario").checked,
+      rubrica_texto: $("rubricaTexto").value.trim()
+    };
+  }
+
+  async function doScan() {
+    const folder = $("folderInput").value.trim();
+    if (!folder) return;
+    $("btnScan").disabled = true;
+    try {
+      const data = await api("/api/scan", {
+        method: "POST",
+        body: JSON.stringify({
+          folder,
+          extra_roster_paths: state.extraRosters,
+          guides_folder: state.guidesFolder
+        })
+      });
+      state.scan = data;
+      renderScanResult(data);
+      const cfg = await api("/api/config");
+      renderRecents(cfg.recent_folders || []);
+    } catch (err) {
+      alert("No se pudo escanear la carpeta: " + err.message);
+    } finally {
+      $("btnScan").disabled = false;
+    }
+  }
+
+  function renderScanResult(data) {
+    $("scanSection").classList.remove("hidden");
+    $("rubricSection").classList.remove("hidden");
+    $("runSection").classList.remove("hidden");
+    if (!$("loteInput").value.trim()) $("loteInput").value = data.lote_sugerido || "Lote";
+
+    // Lista oficial
+    const rBox = $("rosterBox");
+    if (data.students_count > 0) {
+      rBox.className = "status-box ok";
+      const pars = Object.entries(data.paralelos || {}).map(([k, v]) => `${k}: ${v}`).join(" · ");
+      $("rosterText").innerHTML = `<strong>${data.students_count} estudiantes</strong> (${pars})<div class="muted">${data.rosters_found.join(", ")}</div>`;
+      $("fallbackZipWrap").classList.add("hidden");
+    } else {
+      rBox.className = "status-box warn";
+      $("rosterText").textContent = "No se encontró lista oficial (.xls/.xlsx/.csv) en esta carpeta.";
+      $("fallbackZipWrap").classList.remove("hidden");
+    }
+
+    // Guías
+    const gBox = $("guidesBox");
+    if (data.guides_found.length > 0) {
+      gBox.className = "status-box ok";
+      $("guidesText").innerHTML = `<strong>${data.guides_found.length} archivo(s)</strong><div class="muted">${data.guides_found.slice(0, 3).join(", ")}</div>`;
+    } else {
+      gBox.className = "status-box";
+      $("guidesText").textContent = "Sin guías adjuntas (puedes seleccionar su carpeta o inferir temario con IA).";
+    }
+
+    // Caché
+    $("cacheBox").className = data.cached_evaluations > 0 ? "status-box ok" : "status-box";
+    $("cacheText").innerHTML = data.cached_evaluations > 0
+      ? `<strong>${data.cached_evaluations} evaluaciones previas</strong> guardadas (0 tokens al reanudar).`
+      : "Sin caché previa en esta carpeta (primera ejecución).";
+
+    // Tabla de actividades
+    const body = $("activitiesBody");
+    body.innerHTML = "";
+    if (!data.activities.length) {
+      $("activitiesEmpty").classList.remove("hidden");
+      $("activitiesWrap").classList.add("hidden");
+    } else {
+      $("activitiesEmpty").classList.add("hidden");
+      $("activitiesWrap").classList.remove("hidden");
+      data.activities.forEach((act, idx) => {
+        const tr = document.createElement("tr");
+        const fmts = [];
+        if (act.pdf_count) fmts.push(`${act.pdf_count} PDF`);
+        if (act.docx_count) fmts.push(`${act.docx_count} DOCX`);
+        if (act.img_count) fmts.push(`${act.img_count} Img`);
+        tr.innerHTML = `
+          <td><input type="checkbox" data-act-sel="${idx}" ${act.selected ? "checked" : ""}></td>
+          <td><strong>${esc(act.label)}</strong><div class="muted">${esc(act.rel_path)}</div></td>
+          <td><input type="text" class="id-input" data-act-mid="${idx}" value="${esc(act.moodle_id || "")}" placeholder="Opcional" autocorrect="off" spellcheck="false"></td>
+          <td>${act.submissions_count}</td>
+          <td>${esc(fmts.join(" · ") || "—")}</td>
+          <td><label class="check-line" style="margin:0;"><input type="checkbox" data-act-open="${idx}" ${act.is_open ? "checked" : ""}><span>Abierta</span></label></td>
+        `;
+        body.appendChild(tr);
+      });
+      body.querySelectorAll("[data-act-sel]").forEach((el) => {
+        el.onchange = () => { state.scan.activities[el.dataset.actSel].selected = el.checked; validateReady(); };
+      });
+      body.querySelectorAll("[data-act-mid]").forEach((el) => {
+        el.oninput = () => { state.scan.activities[el.dataset.actMid].moodle_id = el.value.trim(); };
+      });
+      body.querySelectorAll("[data-act-open]").forEach((el) => {
+        el.onchange = () => { state.scan.activities[el.dataset.actOpen].is_open = el.checked; };
+      });
+    }
+    validateReady();
+  }
+
+  function validateReady() {
+    const issues = [];
+    if (!state.scan) issues.push("Selecciona y escanea una carpeta primero.");
+    else {
+      if (state.scan.students_count === 0 && !$("chkZipFallback").checked) {
+        issues.push("Falta la lista oficial (.xls/.xlsx/.csv) o marca 'Usar nombres desde carpetas del .zip'.");
+      }
+      const selCount = (state.scan.activities || []).filter((a) => a.selected).length;
+      if (selCount === 0) issues.push("Selecciona al menos una actividad (.zip) para calificar.");
+    }
+    if (!$("rubricaTexto").value.trim()) issues.push("Debes escribir o elegir una rúbrica.");
+
+    const warn = $("preflightWarning");
+    const running = state.activeJobId !== null;
+    if (issues.length) {
+      warn.classList.remove("hidden");
+      warn.innerHTML = "<strong>Falta completar antes de iniciar:</strong><ul style='margin:4px 0 0 18px;'>" + issues.map((i) => `<li>${i}</li>`).join("") + "</ul>";
+    } else {
+      warn.classList.add("hidden");
+    }
+    $("btnPilot").disabled = running || issues.length > 0;
+    $("btnRunFull").disabled = running || issues.length > 0;
+  }
+
+  async function startJob(mode) {
+    state.lastRunMode = mode;
+    $("outputsBox").classList.add("hidden");
+    $("copyAlertsBox").classList.add("hidden");
+    $("btnResume").classList.add("hidden");
+    $("btnExportPartial").classList.add("hidden");
+    if (mode === "pilot") $("pilotTableWrap").classList.add("hidden");
+
+    const body = {
+      folder: state.scan.folder,
+      lote_name: $("loteInput").value.trim() || state.scan.lote_sugerido,
+      mode,
+      activities: state.scan.activities,
+      rubric: getCurrentRubricConfig(),
+      roster_paths: state.extraRosters,
+      guides_folder: state.guidesFolder,
+      guides_paths: state.scan.guides_paths || [],
+      use_zip_names_fallback: $("chkZipFallback").checked,
+      max_workers: 4
+    };
+    try {
+      const res = await api("/api/jobs/start", { method: "POST", body: JSON.stringify(body) });
+      state.activeJobId = res.job_id;
+      $("btnCancel").classList.remove("hidden");
+      $("btnCancel").disabled = false;
+      $("progressPanel").classList.remove("hidden");
+      $("logsDetails").classList.remove("hidden");
+      validateReady();
+      pollJob();
+    } catch (err) {
+      alert("No se pudo iniciar: " + err.message);
+    }
+  }
+
+  async function pollJob() {
+    if (!state.activeJobId) return;
+    try {
+      const j = await api(`/api/jobs/${state.activeJobId}`);
+      const pct = j.total > 0 ? Math.min(100, Math.round((j.done / j.total) * 100)) : 0;
+      $("progressBar").style.width = pct + "%";
+      $("progressLabel").textContent = j.current_item || "Procesando...";
+      $("progressCount").textContent = `${j.done} / ${j.total} (${pct}%)`;
+      $("mState").textContent = j.state;
+      $("mIn").textContent = (j.input_tokens || 0).toLocaleString();
+      $("mOut").textContent = (j.output_tokens || 0).toLocaleString();
+      $("mCost").textContent = `$${(j.cost_usd || 0).toFixed(4)} USD`;
+      $("logBox").textContent = (j.logs || []).join("\n");
+      $("logBox").scrollTop = $("logBox").scrollHeight;
+
+      if (j.pilot_results && j.pilot_results.length) {
+        $("pilotTableWrap").classList.remove("hidden");
+        $("pilotBody").innerHTML = j.pilot_results.map((r) => `
+          <tr>
+            <td>${esc(r.actividad)}</td>
+            <td><strong>${esc(r.estudiante)}</strong><div class="muted">${esc(r.archivo)}</div></td>
+            <td><strong>${esc(r.nota)}</strong></td>
+            <td>${esc(r.retroalimentacion)}</td>
+            <td class="muted">${esc(r.observacion)}</td>
+          </tr>
+        `).join("");
+      }
+
+      if (j.copy_alerts && j.copy_alerts.length) {
+        $("copyAlertsBox").classList.remove("hidden");
+        $("copyAlertsList").innerHTML = j.copy_alerts.map((c) => `<li><strong>${esc(c.actividad)}:</strong> ${esc(c.a)} ↔ ${esc(c.b)} (${esc(c.motivo)})</li>`).join("");
+      }
+
+      if (j.state === "running") {
+        state.pollTimer = setTimeout(pollJob, 1000);
+        return;
+      }
+
+      // Estado terminal
+      const finishedJobId = state.activeJobId;
+      state.activeJobId = null;
+      $("btnCancel").classList.add("hidden");
+      validateReady();
+
+      if (j.state === "completed" && j.outputs) {
+        $("outputsBox").classList.remove("hidden");
+        $("outputsText").innerHTML = `
+          <div><strong>Excel:</strong> <code>${j.outputs.excel_path}</code></div>
+          <div><strong>JSON Moodle (v1.0):</strong> <code>${j.outputs.json_path}</code></div>
+          <div class="muted" style="margin-top:4px;">Carga este JSON en 1 clic usando tu marcador <strong>📌 Cargar Notas Moodle</strong> en Chrome.</div>
+        `;
+      } else if (j.state === "cancelled") {
+        $("btnResume").classList.remove("hidden");
+        if (j.mode === "full" && j.done > 0) {
+          $("btnExportPartial").classList.remove("hidden");
+          $("btnExportPartial").dataset.jobId = finishedJobId;
+        }
+      } else if (j.state === "error") {
+        alert("Error en la calificación: " + j.error);
+      }
+    } catch (err) {
+      state.pollTimer = setTimeout(pollJob, 2000);
+    }
+  }
+
+  // Event listeners
+  $("btnBrowseFolder").onclick = async () => {
+    const res = await api("/api/browse-folder", {
+      method: "POST",
+      body: JSON.stringify({ initial_dir: $("folderInput").value.trim(), title: "Elegir carpeta con entregas Moodle" })
+    });
+    if (res.path) {
+      $("folderInput").value = res.path;
+      state.extraRosters = [];
+      state.guidesFolder = "";
+      $("loteInput").value = "";
+      await doScan();
+    }
+  };
+  $("folderForm").onsubmit = (e) => { e.preventDefault(); doScan(); };
+
+  $("btnPickRosters").onclick = async () => {
+    const res = await api("/api/browse-rosters", {
+      method: "POST",
+      body: JSON.stringify({ initial_dir: $("folderInput").value.trim(), title: "Elegir archivo(s) de lista oficial (.xls / .xlsx / .csv)" })
+    });
+    if (res.paths && res.paths.length) {
+      state.extraRosters = res.paths;
+      await doScan();
+    }
+  };
+
+  $("btnPickGuides").onclick = async () => {
+    const res = await api("/api/browse-folder", {
+      method: "POST",
+      body: JSON.stringify({ initial_dir: $("folderInput").value.trim(), title: "Elegir carpeta con guías (.docx / .pdf)" })
+    });
+    if (res.path) {
+      state.guidesFolder = res.path;
+      await doScan();
+    }
+  };
+
+  $("rubricSelect").onchange = applySelectedRubric;
+  $("rubricaTexto").oninput = validateReady;
+  $("chkZipFallback").onchange = validateReady;
+
+  $("btnSaveRubric").onclick = async () => {
+    const current = state.rubricas.find((x) => x.id === $("rubricSelect").value);
+    const nombre = prompt("Nombre para guardar este perfil de rúbrica:", current ? current.nombre : "Mi nueva rúbrica");
+    if (!nombre || !nombre.trim()) return;
+    const cfg = getCurrentRubricConfig();
+    const id = (current && current.nombre === nombre.trim())
+      ? current.id
+      : nombre.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || ("rub_" + Date.now());
+    const res = await api("/api/rubricas", {
+      method: "POST",
+      body: JSON.stringify({ id, nombre: nombre.trim(), ...cfg })
+    });
+    state.rubricas = res.rubricas;
+    renderRubricSelect(id);
+    alert("Perfil de rúbrica guardado.");
+  };
+
+  $("btnPilot").onclick = () => startJob("pilot");
+  $("btnRunFull").onclick = () => startJob("full");
+  $("btnResume").onclick = () => startJob(state.lastRunMode || "full");
+
+  $("btnCancel").onclick = async () => {
+    if (!state.activeJobId) return;
+    $("btnCancel").disabled = true;
+    await api(`/api/jobs/${state.activeJobId}/cancel`, { method: "POST" });
+  };
+
+  $("btnExportPartial").onclick = async () => {
+    const jid = $("btnExportPartial").dataset.jobId;
+    if (!jid) return;
+    try {
+      const res = await api(`/api/jobs/${jid}/export-partial`, { method: "POST" });
+      $("outputsBox").classList.remove("hidden");
+      $("outputsText").innerHTML = `
+        <div><strong>Excel parcial:</strong> <code>${res.outputs.excel_path}</code></div>
+        <div><strong>JSON parcial:</strong> <code>${res.outputs.json_path}</code></div>
+      `;
+    } catch (err) {
+      alert("No se pudo exportar parcial: " + err.message);
+    }
+  };
+
+  $("btnOpenFolder").onclick = async () => {
+    if (!state.scan) return;
+    await api("/api/open-folder", { method: "POST", body: JSON.stringify({ path: state.scan.folder }) });
+  };
+
+  $("btnShutdown").onclick = async () => {
+    if (state.activeJobId && !confirm("Hay una calificación en curso. ¿Seguro que deseas apagar la aplicación?")) return;
+    try { await api("/api/shutdown", { method: "POST" }); } catch (_) {}
+    document.body.innerHTML = "<div style='max-width:520px;margin:80px auto;text-align:center;font-family:system-ui,sans-serif;color:#162231;'><h2>Aplicación cerrada</h2><p style='color:#556578;'>El servidor local se apagó correctamente. Ya puedes cerrar esta pestaña.</p></div>";
+  };
+
+  // Heartbeat cada 5s y aviso de cierre de pestaña (F5 reconecta antes de 5s)
+  setInterval(() => {
+    fetch("/api/heartbeat", { method: "POST", keepalive: true }).catch(() => {});
+  }, 5000);
+  window.addEventListener("pagehide", () => {
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/client-closing");
+  });
+
+  init();
+</script>
+</body>
+</html>

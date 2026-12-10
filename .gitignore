@@ -1,0 +1,25 @@
+# Secretos y configuración local por usuario
+.env
+.env.*
+!.env.example
+config_usuario.json
+
+# Python y entornos virtuales
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.tmp
+
+# Datos de cursos, entregas y resultados de estudiantes (NUNCA subir a Git)
+*.xls
+*.xlsx
+*.csv
+*.zip
+*.pdf
+*.docx
+staging_calificador/
+calificador_cache.json
+resultados_*cache.json
+notas_moodle_*.json
+Calificaciones_*.xlsx

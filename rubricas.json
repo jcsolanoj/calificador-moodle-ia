@@ -1,0 +1,42 @@
+[
+  {
+    "id": "practicas_lab_unl",
+    "nombre": "Prácticas de Laboratorio UNL (10 / 9 / 8 / 7 / 5 / 0)",
+    "escala_max": 10,
+    "notas_permitidas": [10, 9, 8, 7, 5, 0],
+    "nota_copia": 5,
+    "fotos_grupales": true,
+    "inferir_temario": false,
+    "rubrica_texto": "- 10: Bien hecho, buena presentación y edición, buenas conclusiones propias, siguió todos los pasos y completó todo lo pedido en la guía.\n- 9: Completo y correcto como el 10, pero con mala presentación, desorden o edición descuidada.\n- 8: Le falta algún paso importante (simulación, cálculos, tablas incompletas o evidencia fotográfica requerida por la práctica).\n- 7: Práctica mala (muy incompleta, superficial, sin desarrollo real o errores graves).\n- 0: Documento que NO tiene nada que ver con la práctica ni con la asignatura, o archivo vacío/ilegible."
+  },
+  {
+    "id": "tareas_manuscritas_unl",
+    "nombre": "Tareas Manuscritas / Escaneadas (10 / 9 / 8 / 7 / 5 / 0)",
+    "escala_max": 10,
+    "notas_permitidas": [10, 9, 8, 7, 5, 0],
+    "nota_copia": 5,
+    "fotos_grupales": false,
+    "inferir_temario": true,
+    "rubrica_texto": "- 10: Todos los ejercicios completos con procedimiento correcto, buena presentación, orden y escaneo legible.\n- 9: Completa y correcta como el 10, pero con mala presentación (desorden, tachones excesivos, escaneo descuidado o fotos sueltas en lugar de PDF).\n- 8: Faltan ejercicios o pasos/procedimientos importantes (p. ej. solo respuestas sin desarrollo o faltan cálculos/esquemas) o errores parciales relevantes.\n- 7: Tarea mala (muy incompleta, muchos errores graves o desarrollo muy pobre).\n- 0: Documento que NO tiene nada que ver con la tarea ni con la asignatura, o archivo vacío/ilegible."
+  },
+  {
+    "id": "informes_ensayos",
+    "nombre": "Informes / Ensayos Académicos (PDF o DOCX, sobre 10)",
+    "escala_max": 10,
+    "notas_permitidas": [10, 9, 8, 7, 6, 5, 0],
+    "nota_copia": 5,
+    "fotos_grupales": false,
+    "inferir_temario": false,
+    "rubrica_texto": "- 10: Excelente redacción, estructura clara, análisis profundo, ortografía impecable, referencias y conclusiones sólidas.\n- 9: Contenido completo y correcto, pero con detalles menores de presentación, formato o redacción.\n- 8: Cumple la mayoría de apartados, pero falta profundidad en el análisis o alguna sección importante.\n- 7: Desarrollo superficial, desordenado o con varios errores de concepto/redacción.\n- 6: Cumple apenas lo mínimo con graves carencias.\n- 0: Fuera de tema, vacío o archivo inválido."
+  },
+  {
+    "id": "personalizada_libre",
+    "nombre": "Rúbrica Personalizada (escala libre)",
+    "escala_max": 10,
+    "notas_permitidas": [],
+    "nota_copia": 5,
+    "fotos_grupales": false,
+    "inferir_temario": true,
+    "rubrica_texto": "Describe aquí tus criterios exactos de calificación (ej. puntaje por cada criterio, penalizaciones y nota máxima)."
+  }
+]
